@@ -1,7 +1,7 @@
-import {WORKS,ALL_WORKS,COLLECTIONS,collectionWorks,collectionForWork,FIELDS,RECOMMENDATIONS,shortDetail} from './data.js?v=17';
+import {WORKS,ALL_WORKS,COLLECTIONS,collectionWorks,collectionForWork,FIELDS,RECOMMENDATIONS,shortDetail} from './data.js?v=18';
 
-import {signedDateIntervals,acceptedDateIntervals,checkDate} from './dates.js?v=17';
-export {dateIntervals,signedDateIntervals,acceptedDateIntervals} from './dates.js?v=17';
+import {signedDateIntervals,acceptedDateIntervals,checkDate} from './dates.js?v=18';
+export {dateIntervals,signedDateIntervals,acceptedDateIntervals} from './dates.js?v=18';
 
 const catalog=ALL_WORKS;
 const activeIds=new Set(ALL_WORKS.map(work=>work.id));
@@ -34,7 +34,7 @@ export function dateInRange(work,year){return Number.isInteger(year)&&checkDate(
 export function choiceAnswer(work,field){return field==='artist'?(work.id===21?'Senenmut (traditionally attributed)':hasKnownArtist(work)?work.artist:'Unknown / unrecorded'):answerFor(work,field);}
 export function choiceAnswers(work,field){return [choiceAnswer(work,field),...(field==='location'&&work.location&&hasKnownArtist(work)?[choiceAnswer(work,'artist')]:[])];}
 function asksForDate(work,field){return field==='date'||(field==='recommendation'&&RECOMMENDATIONS[work.id]?.field==='date');}
-export function choiceIsCorrect(work,field,value){if(asksForDate(work,field))return checkDate(work,value).status==='correct';return choiceAnswers(work,field).some(answer=>normalize(shortDetail(answer))===normalize(shortDetail(value)));}
+export function choiceIsCorrect(work,field,value){if(asksForDate(work,field))return checkDate(work,value).status==='correct';if(field==='location'&&checkAnswer(work,field,value).status==='correct')return true;return choiceAnswers(work,field).some(answer=>normalize(shortDetail(answer))===normalize(shortDetail(value)));}
 export function makeChoices(work,field,random=Math.random,collection=null){
  const answers=choiceAnswers(work,field),correct=answers[0],poolWorks=collectionWorks(collection??collectionForWork(work.id)).filter(other=>!other.omittedFields?.includes(field));
  const needed=4-answers.length;
@@ -146,6 +146,45 @@ export function checkAnswer(work,field,answer){
 }
 
 export function defaultStore(){return {version:1,stats:{},history:[],collection:'26-47',units:{},focus:'material',mode:'type',study:null,quiz:null};}
+
+function updateStudyRecommendations(study, collection) {
+ if (study?.mode !== 'choice' || !Array.isArray(study.questions)) return study;
+ const updated = {...study, responses:{...study.responses}};
+ updated.questions = study.questions.map((question,index) => {
+  const work = getWork(question?.id);
+  if (!work || question.field !== 'recommendation' || collectionForWork(work.id) !== 'new-spain-baroque' ||
+      question.answer === answerFor(work,'recommendation') || !Array.isArray(question.options) || !question.options.includes(question.answer)) return question;
+  if (Object.hasOwn(updated.responses,index)) {
+   const archived = Array.isArray(updated.retiredQuestions) ? updated.retiredQuestions : [];
+   updated.retiredQuestions = [...archived, {question,response:updated.responses[index],rating:study.ratings?.[index]}];
+   delete updated.responses[index];
+  }
+  if (index === study.index) updated.revealed = false;
+  return {...question,...makeChoices(work,'recommendation',Math.random,collection)};
+ });
+ return updated;
+}
+
+// An existing submission keeps the identification category it was answering.
+function updateQuizRecommendations(quiz) {
+ if (quiz.recommendationVersion === 2) return;
+ const formerLocations = [81,82,86,87,88,89,91,92,93];
+ for (const question of quiz.questions) {
+  const work = getWork(question.id), answer = quiz.answers[work.id];
+  if (collectionForWork(work.id) !== 'new-spain-baroque' || answer.factField !== 'recommendation' || !answer.fact) continue;
+  const previous = question.choices?.recommendation;
+  if (previous?.answer === answerFor(work,'recommendation')) continue;
+  if (quiz.mode !== 'choice' && (!formerLocations.includes(work.id) || checkDate(work,answer.fact).status === 'correct')) continue;
+  const field = formerLocations.includes(work.id) && checkDate(work,answer.fact).status !== 'correct' ? 'location' : 'date';
+  answer.factField = field;
+  const choices = question.choices?.[field];
+  if (quiz.mode === 'choice' && Array.isArray(choices?.options) && !choices.options.includes(answer.fact)) {
+   const index = choices.options.findIndex(option=>!choiceIsCorrect(work,field,option));
+   if (index >= 0) choices.options[index] = answer.fact;
+  }
+ }
+ quiz.recommendationVersion = 2;
+}
 export function sanitizeStore(raw){
  const clean=defaultStore();if(!raw||typeof raw!=='object'||raw.version!==1)return clean;
  const fields=[...Object.keys(FIELDS),'context','artist'];
@@ -157,7 +196,7 @@ export function sanitizeStore(raw){
  clean.mode=raw.mode==='choice'?'choice':'type';
  for(const w of catalog){const saved=raw.stats?.[w.id];if(!saved||typeof saved!=='object')continue;clean.stats[w.id]={};for(const f of fields){const v=saved[f];if(v&&typeof v==='object'){clean.stats[w.id][f]={seen:Math.max(0,Math.min(100000,Number(v.seen)||0)),correct:Math.max(0,Math.min(100000,Number(v.correct)||0)),streak:Math.max(0,Math.min(100000,Number(v.streak)||0)),lastCorrect:v.lastCorrect===true};}}}
  clean.history=Array.isArray(raw.history)?raw.history.slice(0,30).filter(x=>x&&typeof x==='object'):[];
- const s=raw.study;
+ const s=updateStudyRecommendations(raw.study,clean.collection);
  if(s&&fields.includes(s.focus)&&Array.isArray(s.queue)&&s.queue.length>0&&s.queue.length<=catalog.length*STUDY_FIELDS.length&&s.queue.every(id=>getWork(id))&&Number.isInteger(s.index)&&s.index>=0&&s.index<=s.queue.length){
   clean.study={...s,typed:typeof s.typed==='string'?s.typed.slice(0,3000):'',again:Array.isArray(s.again)?s.again.filter(id=>getWork(id)):[],correct:Number(s.correct)||0,filter:s.filter==='missed'?'missed':'all',revealed:!!s.revealed,image:Number.isInteger(s.image)?s.image:0};
   const valid=Array.isArray(s.questions)&&s.questions.length===s.queue.length&&s.questions.every((q,i)=>q?.id===s.queue[i]&&fields.includes(q.field)&&(s.mode!=='choice'||validChoices(getWork(q.id),q.field,q)));
@@ -191,6 +230,7 @@ export function sanitizeStore(raw){
   const answers={};for(const question of q.questions){const a=q.answers?.[question.id];answers[question.id]={name:typeof a?.name==='string'?a.name.slice(0,3000):'',material:typeof a?.material==='string'?a.material.slice(0,3000):'',fact:typeof a?.fact==='string'?a.fact.slice(0,3000):'',factField:[...quizFactFields(getWork(question.id)),'artist'].includes(a?.factField)?a.factField:null};if(a?.retiredFact)answers[question.id].retiredFact=a.retiredFact;if(q.status==='active'&&answers[question.id].factField==='artist'&&hasKnownArtist(getWork(question.id)))answers[question.id].factField='location';else if(q.status==='active'&&answers[question.id].factField==='artist'){answers[question.id].retiredFact={fact:answers[question.id].fact,factField:'artist'};answers[question.id].factField='date';answers[question.id].fact='';}}
   const grades={};if(q.status==='review'){for(const question of q.questions){const g=q.grades?.[question.id]??{};grades[question.id]={};for(const field of ['name','material','fact'])grades[question.id][field]=g[field]===true?true:g[field]===false?false:null;}}
   clean.quiz={...q,answers,grades,status:q.status,mode:q.mode==='choice'?'choice':'type',part:[0,1,2].includes(q.part)?q.part:0,timerMinutes:[0,10,15,20].includes(q.timerMinutes)?q.timerMinutes:0,finishedAt:Number.isFinite(q.finishedAt)?q.finishedAt:null,recorded:!!q.recorded};
+  updateQuizRecommendations(clean.quiz);
   if(clean.quiz.mode==='choice')for(const question of clean.quiz.questions){const w=getWork(question.id);question.choices??={};for(const f of ['name','material',...quizFactFields(w)]){if(!validChoices(w,f,question.choices[f]))question.choices[f]=makeChoices(w,f,Math.random,q.collection??clean.collection);if(q.status==='active')question.choices[f]=refreshLocationChoices(w,f,question.choices[f],answers[w.id].factField===f?answers[w.id].fact:null);}}
  }
  if(clean.quiz){
@@ -216,7 +256,7 @@ export function quizProgress(quiz){return quiz.questions.filter(q=>{const a=quiz
 export function makeQuiz({count=14,ids=WORKS.map(w=>w.id),alternateViews=false,timerMinutes=0,mode='type',factField='date',random=Math.random,collection=null}={}){
  const questions=shuffle(ids.filter(id=>belongsToSet(id,collection)),random).slice(0,count).map(id=>{const work=getWork(id);const views=work.images.map((im,i)=>im.quiz?i:null).filter(i=>i!==null);return {id,image:alternateViews?views[Math.floor(random()*views.length)]:0,...(mode==='choice'?{choices:Object.fromEntries(['name','material',...quizFactFields(work)].map(f=>[f,makeChoices(work,f,random,collection)]))}:{})};});
  const answers=Object.fromEntries(questions.map(q=>[q.id,{name:'',material:'',fact:'',factField:factField==='artist'&&hasKnownArtist(getWork(q.id))?'location':quizFactFields(getWork(q.id)).includes(factField)?factField:'date'}]));
- return {id:`quiz-${Date.now()}`,collection,status:'active',questions,index:0,part:0,mode,answers,grades:{},startedAt:Date.now(),finishedAt:null,timerMinutes,alternateViews,recorded:false};
+ return {id:`quiz-${Date.now()}`,collection,recommendationVersion:2,status:'active',questions,index:0,part:0,mode,answers,grades:{},startedAt:Date.now(),finishedAt:null,timerMinutes,alternateViews,recorded:false};
 }
 function validChoices(work,field,q){return [...STUDY_FIELDS,'recommendation','context','artist'].includes(field)&&q?.answer===choiceAnswer(work,field)&&Array.isArray(q.options)&&q.options.length===4&&new Set(q.options).size===4&&q.options.includes(q.answer)&&q.options.every(x=>typeof x==='string'&&x.length<=3000);}
 export function finishQuiz(quiz){quiz.status='review';quiz.finishedAt=Date.now();quiz.grades={};for(const q of quiz.questions){const w=getWork(q.id),a=quiz.answers[q.id]??{};quiz.grades[q.id]={};for(const key of ['name','material','fact']){const field=key==='fact'?a.factField:key;if(!a[key]?.trim()){quiz.grades[q.id][key]=false;continue;}if(!field){quiz.grades[q.id][key]=null;continue;}if(quiz.mode==='choice'){quiz.grades[q.id][key]=choiceIsCorrect(w,field,a[key]);continue;}const result=checkAnswer(w,field,a[key]);quiz.grades[q.id][key]=result.status==='correct'?true:result.status==='review'?null:false;}}return quiz;}

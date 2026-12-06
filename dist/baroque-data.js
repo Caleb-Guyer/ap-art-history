@@ -134,25 +134,20 @@ export const BAROQUE_WORKS = [
   })
 ];
 
-export const BAROQUE_RECOMMENDATIONS = {
-  81: { field: 'location', answer: 'New Spain' },
-  85: { field: 'date', answer: '1600 CE' },
-  86: { field: 'location', answer: 'Rubens' },
-  87: { field: 'location', answer: 'Rembrandt' },
-  88: { field: 'location', answer: 'Rome, Italy' },
-  89: { field: 'location', answer: 'Rome, Italy' },
-  90: { field: 'date', answer: '1650 CE' },
-  91: { field: 'location', answer: 'Velázquez' },
-  92: { field: 'location', answer: 'Vermeer' },
-  93: { field: 'location', answer: 'Versailles, France' },
-  94: { field: 'date', answer: '1700 CE' },
-  95: { field: 'date', answer: '1698 CE' },
-  96: { field: 'date', answer: '1711 CE' },
-  97: { field: 'date', answer: '1715 CE' },
-  99: { field: 'date', answer: '1750 CE' }
-};
+// These are accepted quiz answers under the class date tolerance.
+const quizYearGroups = [
+  { answer: '1590 CE', ids: [81, 82, 85, 86, 87, 88] },
+  { answer: '1700 CE', ids: [89, 90, 91, 92, 93, 94, 95, 96, 97, 99] }
+];
+export const BAROQUE_RECOMMENDATIONS = Object.fromEntries(
+  quizYearGroups.flatMap(({ answer, ids }) => ids.map(id => [id, { field: 'date', answer }]))
+);
 
 export const BAROQUE_CONFUSIONS = [
+  { title: 'Two years for the quiz', items: [
+    '1590 CE for 81, 82, and 85–88, through San Carlo alle Quattro Fontane.',
+    '1700 CE for 89–97 and 99, starting with Ecstasy of Saint Teresa.'
+  ] },
   { title: 'Oil on canvas or wood?', items: [
     'Calling of Saint Matthew, Henri IV, Las Meninas, and Woman Holding a Balance use oil on canvas.',
     'Fruit and Insects uses oil on wood.'

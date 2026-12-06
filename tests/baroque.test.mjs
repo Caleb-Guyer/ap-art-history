@@ -13,6 +13,47 @@ const key = 'new-spain-baroque';
 const works = collectionWorks(key);
 const ids = [81,82,85,86,87,88,89,90,91,92,93,94,95,96,97,99];
 
+test('the two quiz years appear in practice and earn date credit on every Baroque work', () => {
+  for(const work of works) {
+    const answer = [81,82,85,86,87,88].includes(work.id) ? '1590 CE' : '1700 CE';
+    assert.deepEqual(RECOMMENDATIONS[work.id],{field:'date',answer});
+    assert.equal(checkAnswer(work,'date',answer).status,'correct');
+    assert.equal(makeChoices(work,'recommendation',Math.random,key).answer,answer);
+  }
+});
+
+test('an earlier recommendation deck resumes with the new years and retains unrelated progress', () => {
+  const questions = makeStudyQuestions({ids:[86],focus:'best_quiz',mode:'choice',collection:key});
+  questions[2] = {id:86,field:'recommendation',answer:'Rubens',options:['Rubens','Rembrandt','Vermeer','Bernini']};
+  const study = {focus:'best_quiz',mode:'choice',queue:[86,86,86],questions,index:2,revealed:true,
+    responses:{0:questions[0].answer,2:'Rubens'},ratings:{0:true,2:true},correct:2};
+  const clean = sanitizeStore({...defaultStore(),collection:key,study});
+  assert.equal(clean.study.index,2);
+  assert.deepEqual(clean.study.questions.slice(0,2),questions.slice(0,2));
+  assert.equal(clean.study.questions[2].answer,'1590 CE');
+  assert.equal(clean.study.revealed,false);
+  assert.equal(clean.study.responses[0],questions[0].answer);
+  assert.equal(clean.study.retiredQuestions[0].response,'Rubens');
+  assert.deepEqual(sanitizeStore(clean).study,clean.study);
+});
+
+test('submissions from the previous quiz still earn credit for the artist they gave', () => {
+  for(const mode of ['type','choice']) {
+    const quiz = makeQuiz({ids:[86],count:1,mode,factField:'recommendation',collection:key});
+    delete quiz.recommendationVersion;
+    const question = quiz.questions[0];
+    if(mode==='choice') question.choices.recommendation = {
+      answer:'Rubens',options:['Rubens','Rembrandt','Vermeer','Bernini']
+    };
+    quiz.answers[86].fact = 'Rubens';
+    const saved = sanitizeStore({...defaultStore(),collection:key,quiz}).quiz;
+    assert.equal(saved.answers[86].factField,'location');
+    assert.equal(saved.answers[86].fact,'Rubens');
+    if(mode==='choice') assert.ok(saved.questions[0].choices.location.options.includes('Rubens'));
+    assert.equal(finishQuiz(saved).grades[86].fact,true);
+  }
+});
+
 test('the confirmed Baroque set has 16 unique works and 27 assigned College Board images', async () => {
   assert.deepEqual(works.map(w=>w.id), ids);
   assert.equal(new Set(ALL_WORKS.map(w=>w.id)).size, ALL_WORKS.length);

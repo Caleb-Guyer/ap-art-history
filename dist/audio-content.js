@@ -1,4 +1,4 @@
-import {RECOMMENDATIONS,shortDetail} from './data.js?v=17';
+import {RECOMMENDATIONS,shortDetail} from './data.js?v=18';
 
 const pronunciations=[
  ['Las Meninas','Lahs meh nee nahs'],['Quattro Fontane','Kwah troh Fon tah neh'],['Sor Juana','Sor Hwah nah'],['Velázquez','Veh lahs kez'],['Henri IV','Henry the Fourth'],['Saskia','Sahs kee ah'],['Medici','Meh dee chee'],
@@ -11,7 +11,10 @@ const pronunciations=[
  ['Lamassu','Lah mah soo'],['greywacke','gray wack'],['lapis lazuli','lap iss laz uh lee'],
  ['Ur','Oor']
 ];
-const spokenDates={'3000 BCE':'Three thousand B. C. E.','2700 BCE':'Twenty seven hundred B. C. E.','2500 BCE':'Twenty five hundred B. C. E.','1750 BCE':'Seventeen fifty B. C. E.','720 BCE':'Seven twenty B. C. E.'};
+const spokenDates={
+ '3000 BCE':'Three thousand B. C. E.','2700 BCE':'Twenty seven hundred B. C. E.','2500 BCE':'Twenty five hundred B. C. E.','1750 BCE':'Seventeen fifty B. C. E.','720 BCE':'Seven twenty B. C. E.',
+ '1590 CE':'Fifteen ninety C. E.','1700 CE':'Seventeen hundred C. E.'
+};
 export function spokenText(text){
  if(spokenDates[text])return spokenDates[text];
  let spoken=text;
@@ -23,4 +26,4 @@ export function audioParts(work){return [
  {field:'material',label:'Material',text:shortDetail(work.material)},
  {field:'recommendation',label:'Recommendation',text:RECOMMENDATIONS[work.id].answer}
 ].map(part=>({...part,spoken:spokenText(part.text)}));}
-export const audioSource=id=>`audio/work-${id}.wav?v=17`;
+export const audioSource=id=>`audio/work-${id}.wav?v=18`;

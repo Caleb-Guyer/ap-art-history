@@ -1558,8 +1558,8 @@
       {
         "field": "recommendation",
         "label": "Recommendation",
-        "text": "New Spain",
-        "spoken": "New Spain"
+        "text": "1590 CE",
+        "spoken": "Fifteen ninety C. E."
       }
     ]
   },
@@ -1581,8 +1581,8 @@
       {
         "field": "recommendation",
         "label": "Recommendation",
-        "text": "Rome, Italy",
-        "spoken": "Rome, Italy"
+        "text": "1590 CE",
+        "spoken": "Fifteen ninety C. E."
       }
     ]
   },
@@ -1604,8 +1604,8 @@
       {
         "field": "recommendation",
         "label": "Recommendation",
-        "text": "1600 CE",
-        "spoken": "1600 C. E."
+        "text": "1590 CE",
+        "spoken": "Fifteen ninety C. E."
       }
     ]
   },
@@ -1627,8 +1627,8 @@
       {
         "field": "recommendation",
         "label": "Recommendation",
-        "text": "Rubens",
-        "spoken": "Rubens"
+        "text": "1590 CE",
+        "spoken": "Fifteen ninety C. E."
       }
     ]
   },
@@ -1650,8 +1650,8 @@
       {
         "field": "recommendation",
         "label": "Recommendation",
-        "text": "Rembrandt",
-        "spoken": "Rembrandt"
+        "text": "1590 CE",
+        "spoken": "Fifteen ninety C. E."
       }
     ]
   },
@@ -1673,8 +1673,8 @@
       {
         "field": "recommendation",
         "label": "Recommendation",
-        "text": "Rome, Italy",
-        "spoken": "Rome, Italy"
+        "text": "1590 CE",
+        "spoken": "Fifteen ninety C. E."
       }
     ]
   },
@@ -1696,8 +1696,8 @@
       {
         "field": "recommendation",
         "label": "Recommendation",
-        "text": "Rome, Italy",
-        "spoken": "Rome, Italy"
+        "text": "1700 CE",
+        "spoken": "Seventeen hundred C. E."
       }
     ]
   },
@@ -1719,8 +1719,8 @@
       {
         "field": "recommendation",
         "label": "Recommendation",
-        "text": "1650 CE",
-        "spoken": "1650 C. E."
+        "text": "1700 CE",
+        "spoken": "Seventeen hundred C. E."
       }
     ]
   },
@@ -1742,8 +1742,8 @@
       {
         "field": "recommendation",
         "label": "Recommendation",
-        "text": "Velázquez",
-        "spoken": "Veh lahs kez"
+        "text": "1700 CE",
+        "spoken": "Seventeen hundred C. E."
       }
     ]
   },
@@ -1765,8 +1765,8 @@
       {
         "field": "recommendation",
         "label": "Recommendation",
-        "text": "Vermeer",
-        "spoken": "Vermeer"
+        "text": "1700 CE",
+        "spoken": "Seventeen hundred C. E."
       }
     ]
   },
@@ -1788,8 +1788,8 @@
       {
         "field": "recommendation",
         "label": "Recommendation",
-        "text": "Versailles, France",
-        "spoken": "Versailles, France"
+        "text": "1700 CE",
+        "spoken": "Seventeen hundred C. E."
       }
     ]
   },
@@ -1812,7 +1812,7 @@
         "field": "recommendation",
         "label": "Recommendation",
         "text": "1700 CE",
-        "spoken": "1700 C. E."
+        "spoken": "Seventeen hundred C. E."
       }
     ]
   },
@@ -1834,8 +1834,8 @@
       {
         "field": "recommendation",
         "label": "Recommendation",
-        "text": "1698 CE",
-        "spoken": "1698 C. E."
+        "text": "1700 CE",
+        "spoken": "Seventeen hundred C. E."
       }
     ]
   },
@@ -1857,8 +1857,8 @@
       {
         "field": "recommendation",
         "label": "Recommendation",
-        "text": "1711 CE",
-        "spoken": "1711 C. E."
+        "text": "1700 CE",
+        "spoken": "Seventeen hundred C. E."
       }
     ]
   },
@@ -1880,8 +1880,8 @@
       {
         "field": "recommendation",
         "label": "Recommendation",
-        "text": "1715 CE",
-        "spoken": "1715 C. E."
+        "text": "1700 CE",
+        "spoken": "Seventeen hundred C. E."
       }
     ]
   },
@@ -1903,8 +1903,8 @@
       {
         "field": "recommendation",
         "label": "Recommendation",
-        "text": "1750 CE",
-        "spoken": "1750 C. E."
+        "text": "1700 CE",
+        "spoken": "Seventeen hundred C. E."
       }
     ]
   }

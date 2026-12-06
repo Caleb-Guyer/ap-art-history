@@ -114,7 +114,7 @@ export const RENAISSANCE_RECOMMENDATIONS={
  72:{field:'date',answer:'1485 CE'},73:{field:'date',answer:'1495 CE'},74:{field:'date',answer:'1504 CE'},
  75:{field:'date',answer:'1510 CE'},76:{field:'date',answer:'1510 CE'},77:{field:'date',answer:'1515 CE'},
  78:{field:'date',answer:'1525 CE'},79:{field:'date',answer:'1530 CE'},80:{field:'date',answer:'1538 CE'},
- 82:{field:'location',answer:'Rome, Italy'},83:{field:'date',answer:'1565 CE'}
+ 83:{field:'date',answer:'1565 CE'}
 };
 export const RENAISSANCE_CONFUSIONS=[
  {title:'Wood or canvas?',items:['66 · Annunciation Triptych, 68 · Arnolfini, 77 · Isenheim, 78 · Entombment, and 83 · Hunters: OIL on WOOD.','71 · Madonna and Child: TEMPERA on WOOD.','72 · Birth of Venus: TEMPERA on CANVAS.','80 · Venus of Urbino: OIL on CANVAS.']},
