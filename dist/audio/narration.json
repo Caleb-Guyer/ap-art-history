@@ -1539,5 +1539,373 @@
         "spoken": "1525 C. E."
       }
     ]
+  },
+  {
+    "id": 81,
+    "parts": [
+      {
+        "field": "name",
+        "label": "Name",
+        "text": "Frontispiece of the Codex Mendoza",
+        "spoken": "Frontispiece of the Codex Mendoza"
+      },
+      {
+        "field": "material",
+        "label": "Material",
+        "text": "Ink and color on paper",
+        "spoken": "Ink and color on paper"
+      },
+      {
+        "field": "recommendation",
+        "label": "Recommendation",
+        "text": "New Spain",
+        "spoken": "New Spain"
+      }
+    ]
+  },
+  {
+    "id": 82,
+    "parts": [
+      {
+        "field": "name",
+        "label": "Name",
+        "text": "Il Gesù",
+        "spoken": "Il Gesù"
+      },
+      {
+        "field": "material",
+        "label": "Material",
+        "text": "Brick, marble, fresco, and stucco",
+        "spoken": "Brick, marble, fresco, and stucco"
+      },
+      {
+        "field": "recommendation",
+        "label": "Recommendation",
+        "text": "Rome, Italy",
+        "spoken": "Rome, Italy"
+      }
+    ]
+  },
+  {
+    "id": 85,
+    "parts": [
+      {
+        "field": "name",
+        "label": "Name",
+        "text": "Calling of Saint Matthew",
+        "spoken": "Calling of Saint Matthew"
+      },
+      {
+        "field": "material",
+        "label": "Material",
+        "text": "Oil on canvas",
+        "spoken": "Oil on canvas"
+      },
+      {
+        "field": "recommendation",
+        "label": "Recommendation",
+        "text": "1600 CE",
+        "spoken": "1600 C. E."
+      }
+    ]
+  },
+  {
+    "id": 86,
+    "parts": [
+      {
+        "field": "name",
+        "label": "Name",
+        "text": "Henri IV Receives the Portrait of Marie de’ Medici",
+        "spoken": "Henry the Fourth Receives the Portrait of Marie de’ Meh dee chee"
+      },
+      {
+        "field": "material",
+        "label": "Material",
+        "text": "Oil on canvas",
+        "spoken": "Oil on canvas"
+      },
+      {
+        "field": "recommendation",
+        "label": "Recommendation",
+        "text": "Rubens",
+        "spoken": "Rubens"
+      }
+    ]
+  },
+  {
+    "id": 87,
+    "parts": [
+      {
+        "field": "name",
+        "label": "Name",
+        "text": "Self-Portrait with Saskia",
+        "spoken": "Self-Portrait with Sahs kee ah"
+      },
+      {
+        "field": "material",
+        "label": "Material",
+        "text": "Etching",
+        "spoken": "Etching"
+      },
+      {
+        "field": "recommendation",
+        "label": "Recommendation",
+        "text": "Rembrandt",
+        "spoken": "Rembrandt"
+      }
+    ]
+  },
+  {
+    "id": 88,
+    "parts": [
+      {
+        "field": "name",
+        "label": "Name",
+        "text": "San Carlo alle Quattro Fontane",
+        "spoken": "San Carlo alle Kwah troh Fon tah neh"
+      },
+      {
+        "field": "material",
+        "label": "Material",
+        "text": "Stone and stucco",
+        "spoken": "Stone and stucco"
+      },
+      {
+        "field": "recommendation",
+        "label": "Recommendation",
+        "text": "Rome, Italy",
+        "spoken": "Rome, Italy"
+      }
+    ]
+  },
+  {
+    "id": 89,
+    "parts": [
+      {
+        "field": "name",
+        "label": "Name",
+        "text": "Ecstasy of Saint Teresa",
+        "spoken": "Ecstasy of Saint Teresa"
+      },
+      {
+        "field": "material",
+        "label": "Material",
+        "text": "Marble, stucco, and gilt bronze",
+        "spoken": "Marble, stucco, and gilt bronze"
+      },
+      {
+        "field": "recommendation",
+        "label": "Recommendation",
+        "text": "Rome, Italy",
+        "spoken": "Rome, Italy"
+      }
+    ]
+  },
+  {
+    "id": 90,
+    "parts": [
+      {
+        "field": "name",
+        "label": "Name",
+        "text": "Angel with Arquebus",
+        "spoken": "Angel with Arquebus"
+      },
+      {
+        "field": "material",
+        "label": "Material",
+        "text": "Oil on canvas",
+        "spoken": "Oil on canvas"
+      },
+      {
+        "field": "recommendation",
+        "label": "Recommendation",
+        "text": "1650 CE",
+        "spoken": "1650 C. E."
+      }
+    ]
+  },
+  {
+    "id": 91,
+    "parts": [
+      {
+        "field": "name",
+        "label": "Name",
+        "text": "Las Meninas",
+        "spoken": "Lahs meh nee nahs"
+      },
+      {
+        "field": "material",
+        "label": "Material",
+        "text": "Oil on canvas",
+        "spoken": "Oil on canvas"
+      },
+      {
+        "field": "recommendation",
+        "label": "Recommendation",
+        "text": "Velázquez",
+        "spoken": "Veh lahs kez"
+      }
+    ]
+  },
+  {
+    "id": 92,
+    "parts": [
+      {
+        "field": "name",
+        "label": "Name",
+        "text": "Woman Holding a Balance",
+        "spoken": "Woman Holding a Balance"
+      },
+      {
+        "field": "material",
+        "label": "Material",
+        "text": "Oil on canvas",
+        "spoken": "Oil on canvas"
+      },
+      {
+        "field": "recommendation",
+        "label": "Recommendation",
+        "text": "Vermeer",
+        "spoken": "Vermeer"
+      }
+    ]
+  },
+  {
+    "id": 93,
+    "parts": [
+      {
+        "field": "name",
+        "label": "Name",
+        "text": "Palace at Versailles",
+        "spoken": "Palace at Versailles"
+      },
+      {
+        "field": "material",
+        "label": "Material",
+        "text": "Masonry, stone, wood, iron, gold leaf, marble, bronze, and gardens",
+        "spoken": "Masonry, stone, wood, iron, gold leaf, marble, bronze, and gardens"
+      },
+      {
+        "field": "recommendation",
+        "label": "Recommendation",
+        "text": "Versailles, France",
+        "spoken": "Versailles, France"
+      }
+    ]
+  },
+  {
+    "id": 94,
+    "parts": [
+      {
+        "field": "name",
+        "label": "Name",
+        "text": "Screen with the Siege of Belgrade and Hunting Scene",
+        "spoken": "Screen with the Siege of Belgrade and Hunting Scene"
+      },
+      {
+        "field": "material",
+        "label": "Material",
+        "text": "Tempera and resin on wood with shell inlay",
+        "spoken": "Tempera and resin on wood with shell inlay"
+      },
+      {
+        "field": "recommendation",
+        "label": "Recommendation",
+        "text": "1700 CE",
+        "spoken": "1700 C. E."
+      }
+    ]
+  },
+  {
+    "id": 95,
+    "parts": [
+      {
+        "field": "name",
+        "label": "Name",
+        "text": "Virgin of Guadalupe",
+        "spoken": "Virgin of Guadalupe"
+      },
+      {
+        "field": "material",
+        "label": "Material",
+        "text": "Oil on canvas on wood with mother-of-pearl inlay",
+        "spoken": "Oil on canvas on wood with mother-of-pearl inlay"
+      },
+      {
+        "field": "recommendation",
+        "label": "Recommendation",
+        "text": "1698 CE",
+        "spoken": "1698 C. E."
+      }
+    ]
+  },
+  {
+    "id": 96,
+    "parts": [
+      {
+        "field": "name",
+        "label": "Name",
+        "text": "Fruit and Insects",
+        "spoken": "Fruit and Insects"
+      },
+      {
+        "field": "material",
+        "label": "Material",
+        "text": "Oil on wood",
+        "spoken": "Oil on wood"
+      },
+      {
+        "field": "recommendation",
+        "label": "Recommendation",
+        "text": "1711 CE",
+        "spoken": "1711 C. E."
+      }
+    ]
+  },
+  {
+    "id": 97,
+    "parts": [
+      {
+        "field": "name",
+        "label": "Name",
+        "text": "Spaniard and Indian Produce a Mestizo",
+        "spoken": "Spaniard and Indian Produce a Mestizo"
+      },
+      {
+        "field": "material",
+        "label": "Material",
+        "text": "Oil on canvas",
+        "spoken": "Oil on canvas"
+      },
+      {
+        "field": "recommendation",
+        "label": "Recommendation",
+        "text": "1715 CE",
+        "spoken": "1715 C. E."
+      }
+    ]
+  },
+  {
+    "id": 99,
+    "parts": [
+      {
+        "field": "name",
+        "label": "Name",
+        "text": "Portrait of Sor Juana Inés de la Cruz",
+        "spoken": "Portrait of Sor Hwah nah Inés de la Cruz"
+      },
+      {
+        "field": "material",
+        "label": "Material",
+        "text": "Oil on canvas",
+        "spoken": "Oil on canvas"
+      },
+      {
+        "field": "recommendation",
+        "label": "Recommendation",
+        "text": "1750 CE",
+        "spoken": "1750 C. E."
+      }
+    ]
   }
 ]

@@ -65,7 +65,7 @@ const RENAISSANCE_CATALOG=[
   location:'Vatican City, Italy',locationTerms:[['vatican','vatican city']],
   nameAliases:['sistine chapel','sistine chapel ceiling','sistine chapel frescoes','ceiling of the sistine chapel','delphic sibyl','the delphic sibyl','the flood'],
   visual:'A chapel with painted walls and ceiling, including the Delphic Sibyl and the Flood.',cue:'FRESCO.',
-  notes:['Ceiling and altar wall have separate date ranges. Years in the gap do not receive credit. The location follows the College Board identification wording: Vatican City, Italy.']
+  notes:['Ceiling and altar wall have separate date ranges. The location follows the College Board identification wording: Vatican City, Italy.']
  }),
  make(76,'School of Athens','School of Athens','Fresco',['fresco'],'1509–1511 CE',[[1509,1511]],
   'Raphael',['raphael'],122,['School of Athens'],{
@@ -107,8 +107,7 @@ const RENAISSANCE_CATALOG=[
  })
 ];
 export const RENAISSANCE_WORKS=RENAISSANCE_IDS.map(id=>RENAISSANCE_CATALOG.find(work=>work.id===id));
-// Retain retired identification records for saved quiz results and answer checking.
-export const RENAISSANCE_RETIRED_WORKS=RENAISSANCE_CATALOG.filter(work=>!RENAISSANCE_IDS.includes(work.id));
+export const IL_GESU=RENAISSANCE_CATALOG.find(work=>work.id===82);
 export const RENAISSANCE_RECOMMENDATIONS={
  66:{field:'date',answer:'1430 CE'},67:{field:'date',answer:'1430 CE'},68:{field:'date',answer:'1434 CE'},
  69:{field:'date',answer:'1450 CE'},70:{field:'date',answer:'1450 CE'},71:{field:'date',answer:'1465 CE'},

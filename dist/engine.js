@@ -1,8 +1,13 @@
-import {WORKS,ALL_WORKS,RETIRED_WORKS,COLLECTIONS,collectionWorks,collectionForWork,FIELDS,RECOMMENDATIONS,shortDetail} from './data.js?v=16';
+import {WORKS,ALL_WORKS,COLLECTIONS,collectionWorks,collectionForWork,FIELDS,RECOMMENDATIONS,shortDetail} from './data.js?v=17';
 
-const catalog=[...ALL_WORKS,...RETIRED_WORKS];
+import {signedDateIntervals,acceptedDateIntervals,checkDate} from './dates.js?v=17';
+export {dateIntervals,signedDateIntervals,acceptedDateIntervals} from './dates.js?v=17';
+
+const catalog=ALL_WORKS;
 const activeIds=new Set(ALL_WORKS.map(work=>work.id));
-const retiredIds=new Set(RETIRED_WORKS.map(work=>work.id));
+function belongsToSet(id,collection){
+ return COLLECTIONS[collection] ? collectionWorks(collection).some(work=>work.id===Number(id)) : activeIds.has(Number(id));
+}
 
 export const FACT_FIELDS=['date','location','culture'];
 export const STUDY_FIELDS=['name','material','date','location','culture'];
@@ -23,40 +28,44 @@ export function shuffle(items,random=Math.random){const list=[...items];for(let 
 export function getWork(id){return catalog.find(work=>work.id===Number(id));}
 export function answerFor(work,field){if(field==='recommendation')return RECOMMENDATIONS[work.id].answer;if(field==='culture')return work.culture===work.period?work.culture:`${work.culture} · ${work.period}`;if(field==='context')return work.goTo;if(field==='location'&&!work.location&&hasKnownArtist(work))return work.artist;return work[field]??'';}
 const status=(state,message,extra={})=>({status:state,message,...extra});
-const materialVocabulary=['mud brick','mudbrick','gypsum','shell','lapis lazuli','red limestone','black limestone','greywacke','graywacke','alabaster','basalt','diorite','granite','sandstone','limestone','wood','gold','silver','bronze','marble','papyrus','enamel','semiprecious stones','ivory','terracotta','clay','oil paint','tufa','concrete','brick','copper','fresco','travertine','tempera','vellum','parchment','linen','encaustic','pigment','pigments','filigree','garnet','garnets','ceramic','ceramics','stained glass','oil','canvas','masonry','engraving','woodcut','letterpress','stucco'];
+const materialVocabulary=['mud brick','mudbrick','gypsum','shell','lapis lazuli','red limestone','black limestone','greywacke','graywacke','alabaster','basalt','diorite','granite','sandstone','limestone','wood','gold','silver','bronze','marble','papyrus','enamel','semiprecious stones','ivory','terracotta','clay','oil paint','tufa','concrete','brick','copper','fresco','travertine','tempera','vellum','parchment','linen','encaustic','pigment','pigments','filigree','garnet','garnets','ceramic','ceramics','stained glass','oil','canvas','masonry','engraving','woodcut','letterpress','stucco','etching','resin','iron','ink','paper'];
 
-export function dateIntervals(work){return work.dateRanges??work.dateNumbers.flatMap(list=>work.id===20?list.map(n=>[n,n]):[[Math.min(...list),Math.max(...list)]]);}
-export function signedDateIntervals(work){return work.dateRanges??dateIntervals(work).map(([lo,hi])=>[-hi,-lo]);}
-export function dateInRange(work,year){return Number.isInteger(year)&&year!==0&&(work.dateRanges?signedDateIntervals(work).some(([lo,hi])=>[year,-Math.abs(year)].some(n=>n>=lo&&n<=hi)):dateIntervals(work).some(([lo,hi])=>year>=lo&&year<=hi));}
-function checkNewDate(work,answer){
- const input=String(answer).replace(/(\d),(?=\d{3}\b)/g,'$1');
- if(normalize(answer)===normalize(work.date))return status('correct','Accepted date.');
- if(/\b(or|not|before|after|century|centuries)\b/i.test(input))return status('review','Enter a year or range from the listed dates.');
- const tokens=[...input.matchAll(/(\d+)\s*(?:[–—-]\s*(\d+))?\s*(B\.?\s*C\.?\s*E?\.?|A\.?\s*D\.?|C\.?\s*E\.?)?/gi)];
- const nums=tokens.flatMap(t=>[t[1],...(t[2]?[t[2]]:[])]);
- if(!nums.length||nums.length>2)return status('review','Enter a year or range from the listed dates.');
- if(nums.some(n=>Number(n)===0))return status('incorrect','There is no year zero.');
- const candidates=tokens.flatMap(t=>[Number(t[1]),...(t[2]?[Number(t[2])]:[])].map(n=>t[3]?[/^B/i.test(t[3])?-n:n]:[n,-n]));
- const accepted=signedDateIntervals(work).some(([lo,hi])=>candidates.every(values=>values.some(n=>n>=lo&&n<=hi)));
- return accepted?status('correct','Accepted date.'):status('incorrect','Outside the accepted date range or era.');
-}
+export function dateInRange(work,year){return Number.isInteger(year)&&checkDate(work,year<0?Math.abs(year)+' BCE':year).status==='correct';}
 export function choiceAnswer(work,field){return field==='artist'?(work.id===21?'Senenmut (traditionally attributed)':hasKnownArtist(work)?work.artist:'Unknown / unrecorded'):answerFor(work,field);}
 export function choiceAnswers(work,field){return [choiceAnswer(work,field),...(field==='location'&&work.location&&hasKnownArtist(work)?[choiceAnswer(work,'artist')]:[])];}
-export function choiceIsCorrect(work,field,value){return choiceAnswers(work,field).some(answer=>normalize(shortDetail(answer))===normalize(shortDetail(value)));}
+function asksForDate(work,field){return field==='date'||(field==='recommendation'&&RECOMMENDATIONS[work.id]?.field==='date');}
+export function choiceIsCorrect(work,field,value){if(asksForDate(work,field))return checkDate(work,value).status==='correct';return choiceAnswers(work,field).some(answer=>normalize(shortDetail(answer))===normalize(shortDetail(value)));}
 export function makeChoices(work,field,random=Math.random,collection=null){
  const answers=choiceAnswers(work,field),correct=answers[0],poolWorks=collectionWorks(collection??collectionForWork(work.id)).filter(other=>!other.omittedFields?.includes(field));
- let pool;
- if(field==='recommendation'){
-  const category=RECOMMENDATIONS[work.id].field;
-  pool=category==='date'?poolWorks.flatMap(other=>signedDateIntervals(other).flatMap(range=>range.map(year=>`${Math.abs(year)} ${year<0?'BCE':'CE'}`))):category==='location'?poolWorks.map(other=>shortDetail(choiceAnswer(other,'location'))):poolWorks.map(other=>choiceAnswer(other,'culture'));
-  if(work.id>25&&category==='date')pool.push('1000 BCE','700 BCE','300 CE','500 CE');
+ const needed=4-answers.length;
+ const windows=asksForDate(work,field)?acceptedDateIntervals(work):null;
+ function distractors(works){
+  if(windows){
+   const distinct=works.filter(other=>signedDateIntervals(other).every(([a,b])=>windows.every(([c,d])=>b<c||a>d)));
+   if(field==='date')return distinct.map(other=>other.date);
+   return distinct.flatMap(other=>signedDateIntervals(other).flatMap(range=>range.map(year=>Math.abs(year)+' '+(year<0?'BCE':'CE'))));
+  }
+  if(field==='artist')return ['Unknown / unrecorded','Senenmut (traditionally attributed)','Imhotep','Thutmose'];
+  const category=field==='recommendation'?RECOMMENDATIONS[work.id].field:field;
+  return works.filter(other=>other.id!==work.id&&!other.omittedFields?.includes(category)).map(other=>choiceAnswer(other,category));
  }
- else if(field==='artist')pool=['Unknown / unrecorded','Senenmut (traditionally attributed)','Imhotep','Thutmose'];
- else if(field==='date')pool=poolWorks.filter(other=>!signedDateIntervals(other).some(([a,b])=>signedDateIntervals(work).some(([c,d])=>a<=d&&c<=b))).map(other=>other.date);
- else pool=poolWorks.filter(other=>other.id!==work.id).map(other=>choiceAnswer(other,field));
- if(field==='date'&&work.id>25)pool.push('1000 BCE','700 BCE','300 CE','500 CE');
- // Keep the intended answers and exclude equivalent distractors.
- pool=[...new Map(pool.filter(value=>typeof value==='string'&&normalize(value)).map(value=>[normalize(shortDetail(value)),value])).values()].filter(value=>normalize(shortDetail(value))!==normalize(shortDetail(correct))&&checkAnswer(work,field,value).status!=='correct'&&checkAnswer(work,field,shortDetail(value)).status!=='correct');
+ const seen=new Set(answers.map(answer=>normalize(shortDetail(answer))));
+ function uniqueWrong(values){
+  return values.filter(value=>{
+   const key=normalize(shortDetail(value));
+   if(!key||seen.has(key)||checkAnswer(work,field,value).status==='correct'||checkAnswer(work,field,shortDetail(value)).status==='correct')return false;
+   seen.add(key);
+   return true;
+  });
+ }
+ let pool=uniqueWrong(distractors(poolWorks));
+ if(pool.length<needed){
+  // A narrow set may have fewer than three distinct media or sufficiently distant dates.
+  const fallback=uniqueWrong(distractors(ALL_WORKS));
+  const preferBCE=windows?.every(([,hi])=>hi<0);
+  const preferred=preferBCE?fallback.filter(value=>/BCE/i.test(value)):fallback;
+  pool.push(...shuffle(preferred.length>=needed-pool.length?preferred:fallback,random).slice(0,needed-pool.length));
+ }
  const options=shuffle([...answers,...shuffle(pool,random).slice(0,4-answers.length)],random);
  if(options.length!==4)throw new Error(`Not enough distinct choices: ${work.id} ${field}`);
  return {options,answer:correct,...(answers.length>1?{answers}:{})};
@@ -71,7 +80,7 @@ function refreshLocationChoices(work,field,question,selected){
  return {...question,options,answers};
 }
 export function makeStudyQuestions({focus='material',ids=WORKS.map(w=>w.id),mode='type',randomize=false,random=Math.random,collection=null}={}){
- const questions=ids.filter(id=>activeIds.has(Number(id))).flatMap(id=>{const work=getWork(id),fields=mode==='choice'||focus==='best_quiz'?studyFields(focus,work):Object.hasOwn(FIELDS,focus)&&fieldAvailable(work,focus)?[focus]:[];return fields.map(field=>({id,field,...(mode==='choice'?makeChoices(work,field,random,collection):{})}));});
+ const questions=ids.filter(id=>belongsToSet(id,collection)).flatMap(id=>{const work=getWork(id),fields=mode==='choice'||focus==='best_quiz'?studyFields(focus,work):Object.hasOwn(FIELDS,focus)&&fieldAvailable(work,focus)?[focus]:[];return fields.map(field=>({id,field,...(mode==='choice'?makeChoices(work,field,random,collection):{})}));});
  return randomize?shuffleStudyQuestions(questions,focus,random):questions;
 }
 export function shuffleStudyQuestions(questions,focus,random=Math.random){
@@ -99,17 +108,7 @@ export function checkAnswer(work,field,answer){
   if(missing.length===0)return status('correct','Complete material line recalled.',{matched,missing});
   return status(matched.length?'partial':'incorrect',`Still needed: ${missing.join(' · ')}.`,{matched,missing});
  }
- if(field==='date'){
-  if(work.dateRanges)return checkNewDate(work,answer);
-  const nums=(String(answer).replace(/(\d),(?=\d{3}\b)/g,'$1').match(/\d+/g)??[]).map(Number);
-  const era=String(answer).replace(/\./g,'').toUpperCase();
-  if(/\b(?:AD|CE)\b/.test(era))return status('incorrect','These works date to BCE.');
-  if(/\b(or|not|before|after|century|centuries)\b/.test(input)||nums.length<1||nums.length>2)return status('review','Enter a year or range from the listed dates.');
-  if(work.id===20&&(/temple\s*:?\s*(?:c\.?\s*)?1250/i.test(answer)||/hall\s*:?\s*(?:c\.?\s*)?1550/i.test(answer)))return status('incorrect','Temple: 1550 BCE. Hall: 1250 BCE.');
-  const accepted=nums.length===1?dateInRange(work,nums[0]):work.id===20?nums.includes(1550)&&nums.includes(1250):dateIntervals(work).some(([lo,hi])=>nums.every(n=>n>=lo&&n<=hi));
-  if(!accepted)return status('incorrect',work.id===20?'Use 1550 BCE for the temple or 1250 BCE for the hall.':'Outside the accepted date range.');
-  return status('correct',/\bBC(?:E)?\b/.test(era)?'Accepted date.':'Accepted date (BCE).');
- }
+ if(field==='date')return checkDate(work,answer);
  if(field==='location'){
   if(hasKnownArtist(work)&&[work.artist,shortDetail(work.artist),...(work.artistAliases??(work.id===21?['senenmut','senmut','senemut']:[]))].map(normalize).includes(normalize(shortDetail(answer))))return status('correct','Artist recognized.');
   if(!work.location)return status('review','Compare with the named maker in the official identification.');
@@ -171,7 +170,7 @@ export function sanitizeStore(raw){
   if(session.focus==='context'||session.focus==='artist'){clean.archivedStudy=session;clean.study=null;}
   else{
    const keepQuestion=question=>fieldAvailable(getWork(question.id),question.field)&&(!legacyClassical||question.id!==25)&&
-    (clean.collection!=='renaissance'||!retiredIds.has(Number(question.id)));
+    (clean.collection!=='renaissance'||belongsToSet(question.id,'renaissance'));
    const kept=session.questions.map((question,index)=>({question,index})).filter(({question})=>keepQuestion(question));
    if(kept.length!==session.questions.length){
     session.retiredQuestions=[...(Array.isArray(session.retiredQuestions)?session.retiredQuestions:[]),...session.questions.flatMap((question,index)=>keepQuestion(question)?[]:[{question,...(typeof session.ratings[index]==='boolean'?{rating:session.ratings[index]}:{}),...(typeof session.responses[index]==='string'?{response:session.responses[index]}:{}),typed:index===session.index?session.typed:''}])];
@@ -197,7 +196,7 @@ export function sanitizeStore(raw){
  if(clean.quiz){
   const quiz=clean.quiz,legacyQuiz=quiz.collection==='25-47'||legacyClassical;
   if(quiz.collection==='25-47')quiz.collection='26-47';
-  const retired=question=>(legacyQuiz&&question.id===25)||((quiz.collection??clean.collection)==='renaissance'&&retiredIds.has(Number(question.id)));
+  const retired=question=>(legacyQuiz&&question.id===25)||((quiz.collection??clean.collection)==='renaissance'&&!belongsToSet(question.id,'renaissance'));
   if(quiz.status==='active'&&quiz.questions.some(retired)){
    const previous=quiz.questions,kept=previous.filter(question=>!retired(question)),current=previous[quiz.index];
    quiz.retiredQuestions=[...(Array.isArray(quiz.retiredQuestions)?quiz.retiredQuestions:[]),...previous.filter(retired).map(question=>({question,answer:quiz.answers[question.id]}))];
@@ -215,7 +214,7 @@ export function needsPractice(store,id,field){const stats=store.stats[id]??{},wo
 export function materialReadyCount(store){return WORKS.filter(w=>(store.stats[w.id]?.material?.streak??0)>=2).length;}
 export function quizProgress(quiz){return quiz.questions.filter(q=>{const a=quiz.answers[q.id];return a&&a.name.trim()&&a.material.trim()&&a.fact.trim()&&quizFactFields(getWork(q.id)).includes(a.factField);}).length;}
 export function makeQuiz({count=14,ids=WORKS.map(w=>w.id),alternateViews=false,timerMinutes=0,mode='type',factField='date',random=Math.random,collection=null}={}){
- const questions=shuffle(ids.filter(id=>activeIds.has(Number(id))),random).slice(0,count).map(id=>{const work=getWork(id);const views=work.images.map((im,i)=>im.quiz?i:null).filter(i=>i!==null);return {id,image:alternateViews?views[Math.floor(random()*views.length)]:0,...(mode==='choice'?{choices:Object.fromEntries(['name','material',...quizFactFields(work)].map(f=>[f,makeChoices(work,f,random,collection)]))}:{})};});
+ const questions=shuffle(ids.filter(id=>belongsToSet(id,collection)),random).slice(0,count).map(id=>{const work=getWork(id);const views=work.images.map((im,i)=>im.quiz?i:null).filter(i=>i!==null);return {id,image:alternateViews?views[Math.floor(random()*views.length)]:0,...(mode==='choice'?{choices:Object.fromEntries(['name','material',...quizFactFields(work)].map(f=>[f,makeChoices(work,f,random,collection)]))}:{})};});
  const answers=Object.fromEntries(questions.map(q=>[q.id,{name:'',material:'',fact:'',factField:factField==='artist'&&hasKnownArtist(getWork(q.id))?'location':quizFactFields(getWork(q.id)).includes(factField)?factField:'date'}]));
  return {id:`quiz-${Date.now()}`,collection,status:'active',questions,index:0,part:0,mode,answers,grades:{},startedAt:Date.now(),finishedAt:null,timerMinutes,alternateViews,recorded:false};
 }

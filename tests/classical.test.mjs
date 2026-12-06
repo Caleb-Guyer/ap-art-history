@@ -21,7 +21,7 @@ test('BCE, CE, cross-era and separate construction phases accept inclusive dates
   assert.equal(checkAnswer(work,'date',Math.abs(year)).status,'correct');
  }
  for(const [id,input] of [[26,'600 BCE–150 CE'],[26,'200 BCE'],[26,'100 CE'],[39,'150 BCE'],[39,'70 CE'],[43,'20 CE'],[44,'75 AD'],[45,'113 CE'],[46,'120'],[47,'250 CE']])assert.equal(checkAnswer(getWork(id),'date',input).status,'correct',`${id}: ${input}`);
- for(const [id,input] of [[26,'151 CE'],[26,'601 BCE'],[26,'0'],[27,'530 CE'],[39,'90 CE'],[39,'100 BCE'],[44,'75 BCE'],[45,'114 CE'],[46,'117 CE'],[46,'126 CE'],[47,'250 BCE']])assert.notEqual(checkAnswer(getWork(id),'date',input).status,'correct',`${id}: ${input}`);
+ for(const [id,input] of [[26,'251 CE'],[26,'1601 BCE'],[26,'0'],[27,'530 CE'],[39,'180 CE'],[39,'1201 BCE'],[44,'75 BCE'],[45,'214 CE'],[46,'17 CE'],[46,'226 CE'],[47,'250 BCE']])assert.notEqual(checkAnswer(getWork(id),'date',input).status,'correct',`${id}: ${input}`);
 });
 test('named makers combine with locations; unknown makers never become questions',()=>{
  for(const work of works.filter(w=>w.artistKnown))for(const artist of [work.artist,...work.artistAliases])assert.equal(checkAnswer(work,'location',artist).status,'correct',`${work.id}: ${artist}`);

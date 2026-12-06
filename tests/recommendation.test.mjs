@@ -32,7 +32,7 @@ test('recommended dates retain inclusive date ranges and BCE handling',()=>{
   for(const [lo,hi] of dateIntervals(work))for(const year of [lo,hi,Math.floor((lo+hi)/2)])assert.equal(checkAnswer(work,'recommendation',String(year)).status,'correct');
   assert.equal(checkAnswer(work,'recommendation','2500 CE').status,'incorrect');
  }
- assert.notEqual(checkAnswer(getWork(13),'recommendation','2700 BCE').status,'correct');
+ assert.notEqual(checkAnswer(getWork(13),'recommendation','1900 BCE').status,'correct');
  assert.equal(checkAnswer(getWork(18),'recommendation','Giza, Egypt').status,'correct');
  assert.notEqual(checkAnswer(getWork(18),'recommendation','2500 BCE').status,'correct');
 });
@@ -58,6 +58,6 @@ test('the recommended third answer scores correctly in both quiz modes and survi
   const restored=sanitizeStore(JSON.parse(JSON.stringify(store))).quiz;
   assert.deepEqual(restored.answers,store.quiz.answers);assert.deepEqual(restored.questions,store.quiz.questions);
   finishQuiz(restored);assert.deepEqual(quizScore(restored),{correct:42,pending:0,total:42});
-  restored.answers[13].fact='2700 BCE';finishQuiz(restored);assert.equal(restored.grades[13].fact,false);
+  restored.answers[13].fact='1900 BCE';finishQuiz(restored);assert.equal(restored.grades[13].fact,false);
  }
 });

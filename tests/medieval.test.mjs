@@ -9,7 +9,7 @@ import {AudioDeck} from '../dist/audio-player.js';
 const ids=[48,49,50,51,52,54,53,55,58,59,60,61,62,63,64],works=collectionWorks('late-antique-gothic');
 
 test('Late Antique–Gothic contains exactly the requested works in the requested order',()=>{
- assert.deepEqual(works.map(w=>w.id),ids);assert.equal(ALL_WORKS.length,67);
+ assert.deepEqual(works.map(w=>w.id),ids);
  assert.equal(collectionWorks('12-25').length,14);assert.equal(collectionWorks('26-47').length,22);
  for(const id of ids)assert.equal(collectionForWork(id),'late-antique-gothic');
  assert.equal(collectionForWork(25),'12-25');assert.equal(getWork(56),undefined);assert.equal(getWork(57),undefined);
@@ -38,12 +38,12 @@ test('essential manuscript materials and multi-part building materials are requi
  assert.match(shortDetail(getWork(50).material),/silver.*purple vellum/);assert.match(shortDetail(getWork(61).material),/Ink, tempera, and gold leaf on vellum/);
 });
 
-test('years are inclusive, eras stay correct, and separate phases do not fill date gaps',()=>{
+test('years are inclusive, eras stay correct, and the period tolerance applies to each phase',()=>{
  for(const work of works)for(const [lo,hi] of work.dateRanges)for(const year of [lo,hi,Math.trunc((lo+hi)/2)]){
   assert.equal(checkAnswer(work,'date',String(year)).status,'correct',`${work.id}: ${year}`);
   assert.equal(checkAnswer(work,'date',`${year} CE`).status,'correct');assert.notEqual(checkAnswer(work,'date',`${year} BCE`).status,'correct');
  }
- for(const [id,year] of [[48,401],[49,433],[50,590],[52,538],[53,590],[54,680],[58,1000],[60,1170],[63,1304],[64,1321]])assert.notEqual(checkAnswer(getWork(id),'date',String(year)).status,'correct',`${id}: ${year}`);
+ for(const [id,year] of [[48,401],[49,433],[50,590],[52,538],[53,590],[54,680],[58,1000],[60,1170],[63,1304],[64,1321]])assert.equal(checkAnswer(getWork(id),'date',String(year)).status,'correct',`${id}: ${year}`);
 });
 
 test('only provided facts become questions; named makers combine with location',()=>{

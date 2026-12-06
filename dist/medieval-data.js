@@ -56,7 +56,7 @@ export const MEDIEVAL_WORKS=[
  ],'Church: c. 1050–1130 CE; reliquary: ninth century CE, with later additions',[[1050,1130],[801,900]],'Conques, France','Romanesque',[110],['Church exterior','The Last Judgment tympanum','Church interior','Reliquary of Sainte-Foy'],{
   locationTerms:[['conques'],['france']],nameAliases:['church of sainte foy','church of saint foy','sainte foy','saint foy','reliquary of sainte foy','reliquary of saint foy'],
   visual:'A stone church, a carved Last Judgment, and a seated reliquary covered in metal and stones.',cue:'Church: STONE. Tympanum: STONE + PAINT. Reliquary: GOLD + SILVER + GEMSTONES + ENAMEL over WOOD.',goTo:'Romanesque Europe.',
-  notes:['Materials belong to the complete assigned group: stone architecture; stone and paint tympanum; gold, silver, gemstones, and enamel over wood reliquary.','Church and reliquary dates are separate. A date between the two listed periods does not receive credit.']
+  notes:['Materials belong to the complete assigned group: stone architecture; stone and paint tympanum; gold, silver, gemstones, and enamel over wood reliquary.','Church and reliquary dates are separate.']
  }),
  make(59,'Bayeux Tapestry','Bayeux Tapestry','Embroidery on linen',[['embroidery','embroidered'],'linen'],'c. 1066–1080 CE',[[1066,1080]],'','Romanesque',[111],['Cavalry attack','First meal'],{
   nameAliases:['the bayeux tapestry'],visual:'Embroidered figures and horses run in a horizontal strip with text and borders.',cue:'EMBROIDERY on LINEN.',goTo:'Romanesque Europe.',
@@ -65,7 +65,7 @@ export const MEDIEVAL_WORKS=[
  make(60,'Chartres Cathedral','Chartres Cathedral','Limestone and stained glass',['limestone',['stained glass','stain glass']],'Original construction: c. 1145–1155 CE; reconstruction: c. 1194–1220 CE',[[1145,1155],[1194,1220]],'Chartres, France','Gothic',[112,113],['Exterior','West facade','Great Portal of the West Facade','Interior','Notre Dame de la Belle Verriere window','Plan (study only)'],{
   locationTerms:[['chartres'],['france']],nameAliases:['notre dame de chartres','cathedral of chartres'],
   visual:'A cathedral with two different towers, tall interior vaults, sculpted portals, and stained glass.',cue:'LIMESTONE + STAINED GLASS.',goTo:'Gothic Europe.',
-  notes:['Original construction and reconstruction have separate accepted date ranges; the gap between them is not an accepted range.']
+  notes:['Original construction and reconstruction have separate date ranges.']
  }),
  make(61,'Dedication Page with Blanche of Castile and King Louis IX of France, Scenes from the Apocalypse from Bibles moralisées','Bibles moralisées','Ink, tempera, and gold leaf on vellum',['ink','tempera',['gold leaf','goldleaf','gold'],['vellum','parchment']],'c. 1225–1245 CE',[[1225,1245]],'','Gothic',[114],['Dedication Page with Blanche of Castile and King Louis IX of France','Scenes from the Apocalypse'],{
   nameAliases:['bibles moralisees','bible moralisee','bible moralisee dedication page','dedication page with blanche of castile and king louis ix of france','scenes from the apocalypse from bibles moralisees'],

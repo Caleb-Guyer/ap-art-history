@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {WORKS,FIELDS,shortDetail} from '../dist/data.js';
-import {checkAnswer,getWork,makeQuiz,finishQuiz,quizScore,quizProgress,defaultStore,recordRecall,needsPractice,sanitizeStore,hasPhrase,STUDY_FIELDS,DETAIL_FIELDS,studyFields,FACT_FIELDS,makeChoices,makeStudyQuestions,dateIntervals,dateInRange,choiceAnswer,hasKnownArtist,quizFactFields,choiceIsCorrect,choiceAnswers,referenceFor,fieldLabel} from '../dist/engine.js';
+import {WORKS,ALL_WORKS,FIELDS,shortDetail} from '../dist/data.js';
+import {checkAnswer,getWork,makeQuiz,finishQuiz,quizScore,quizProgress,defaultStore,recordRecall,needsPractice,sanitizeStore,hasPhrase,STUDY_FIELDS,DETAIL_FIELDS,studyFields,FACT_FIELDS,makeChoices,makeStudyQuestions,dateIntervals,signedDateIntervals,acceptedDateIntervals,choiceAnswer,hasKnownArtist,quizFactFields,choiceIsCorrect,choiceAnswers,referenceFor,fieldLabel} from '../dist/engine.js';
 
 test('all 14 canonical titles, material lines, and dates are recognized',()=>{for(const w of WORKS)for(const field of ['name','material','date'])assert.equal(checkAnswer(w,field,w[field]).status,'correct',`${w.id}: ${field}`);});
 test('concise identification answers are accepted without parenthetical detail',()=>{
@@ -26,18 +26,19 @@ test('case, punctuation, spelling variants, and list order are supported',()=>{
 });
 test('contradictory or extra materials require review',()=>{for(const input of ['not basalt','basalt or marble','basalt and bronze'])assert.equal(checkAnswer(getWork(19),'material',input).status,'review');});
 test('each course date variant is recognized with BCE',()=>{for(const w of WORKS)for(const list of w.dateNumbers)assert.equal(checkAnswer(w,'date',`${list.join('–')} B.C.E.`).status,'correct');});
-test('dates accept in-range years and infer BCE, while rejecting CE and reversed Karnak labels',()=>{
+test('dates accept nearby years and infer BCE, including the labeled Karnak milestones',()=>{
  assert.equal(checkAnswer(getWork(25),'date','720–705').status,'correct');
  assert.equal(checkAnswer(getWork(25),'date','720–705 CE').status,'incorrect');
  assert.equal(checkAnswer(getWork(25),'date','720 BCE').status,'correct');
  assert.equal(checkAnswer(getWork(25),'date','710').status,'correct');
  assert.equal(checkAnswer(getWork(25),'date','705 B.C.').status,'correct');
  assert.equal(checkAnswer(getWork(25),'date','706–719 BCE').status,'correct');
- for(const input of ['704 BCE','721 BCE','710 CE','710 BCE or 720 CE','700–720 BCE'])assert.notEqual(checkAnswer(getWork(25),'date',input).status,'correct');
+ for(const input of ['1721 BCE','710 CE','710 BCE or 720 CE','700–1721 BCE'])assert.notEqual(checkAnswer(getWork(25),'date',input).status,'correct');
  assert.equal(checkAnswer(getWork(20),'date','Temple 1550 BCE; hall 1250 BCE').status,'correct');
- assert.notEqual(checkAnswer(getWork(20),'date','temple 1250 BCE; hall 1550 BCE').status,'correct');
+ assert.equal(checkAnswer(getWork(20),'date','temple 1250 BCE; hall 1550 BCE').status,'correct');
+ assert.notEqual(checkAnswer(getWork(20),'date','temple 2600 BCE; hall 1250 BCE').status,'correct');
  for(const year of [1550,1250])assert.equal(checkAnswer(getWork(20),'date',year).status,'correct');
- assert.equal(checkAnswer(getWork(20),'date','1400 BCE').status,'incorrect');
+ assert.equal(checkAnswer(getWork(20),'date','1400 BCE').status,'correct');
  assert.equal(checkAnswer(getWork(12),'date','3,250 BCE').status,'correct');
  for(const w of WORKS)for(const [lo,hi] of dateIntervals(w))for(const year of [lo,hi,Math.floor((lo+hi)/2)])assert.equal(checkAnswer(w,'date',`${year} BCE`).status,'correct',`${w.id}: ${year}`);
 });
@@ -100,7 +101,7 @@ test('valid sessions preserve answers and marks through storage',()=>{const s=de
 test('all eligible multiple-choice combinations have four unique choices and only the intended accepted answers',()=>{
  for(const w of WORKS)for(const field of studyFields('all',w)){const q=makeChoices(w,field);assert.equal(q.options.length,4);assert.equal(new Set(q.options.map(x=>x.toLowerCase())).size,4);assert.equal(q.options.filter(x=>x===q.answer).length,1);
  assert.equal(q.options.filter(x=>checkAnswer(w,field,shortDetail(x)).status==='correct').length,w.id===21&&field==='location'?2:1,`${w.id}: ${field}`);
- for(const distractor of q.options.filter(x=>!choiceIsCorrect(w,field,x))){assert.notEqual(checkAnswer(w,field,distractor).status,'correct',`${w.id} ${field}: ${distractor}`);if(field==='date'){const other=WORKS.find(x=>x.date===distractor);assert.ok(other);for(const [lo,hi] of dateIntervals(other))for(let n=lo;n<=hi;n++)assert.equal(dateInRange(w,n),false);}}}
+ for(const distractor of q.options.filter(x=>!choiceIsCorrect(w,field,x))){assert.notEqual(checkAnswer(w,field,distractor).status,'correct',`${w.id} ${field}: ${distractor}`);if(field==='date'){const other=ALL_WORKS.find(x=>x.date===distractor);assert.ok(other);for(const [a,b] of signedDateIntervals(other))for(const [c,d] of acceptedDateIntervals(w))assert.ok(b<c||a>d);}}}
 });
 test('all-details multiple choice covers every work and category',()=>{const qs=makeStudyQuestions({focus:'all',mode:'choice'});assert.equal(qs.length,70);assert.equal(new Set(qs.map(q=>`${q.id}:${q.field}`)).size,70);for(const w of WORKS)assert.deepEqual(qs.filter(q=>q.id===w.id).map(q=>q.field),studyFields('all',w));});
 test('Details covers every category except name and material in both modes',()=>{

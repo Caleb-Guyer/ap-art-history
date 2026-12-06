@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ALL_WORKS,RETIRED_WORKS,collectionWorks} from '../dist/data.js';
+import {ALL_WORKS,collectionWorks} from '../dist/data.js';
 import {getWork,defaultStore,sanitizeStore,switchCollection,recordRecall,studyFields,answerFor,
  makeChoices,makeStudyQuestions,makeQuiz,finishQuiz,quizScore} from '../dist/engine.js';
 
@@ -25,10 +25,10 @@ function legacyQuiz(mode,{ids=previous,index=0,status='active'}={}){
  return quiz;
 }
 
-test('retired work remains readable for history but cannot enter fresh study, quizzes or choices',()=>{
+test('work 82 stays in historical reviews and belongs to the new Baroque set for fresh practice',()=>{
  assert.deepEqual(collectionWorks('renaissance').map(work=>work.id),assigned);
- assert.deepEqual(RETIRED_WORKS.map(work=>work.id),[82]);
- assert.equal(ALL_WORKS.some(work=>work.id===82),false);
+ assert.equal(ALL_WORKS.filter(work=>work.id===82).length,1);
+ assert.ok(collectionWorks('new-spain-baroque').some(work=>work.id===82));
  assert.equal(getWork(82).shortName,'Il Gesù');
  for(const mode of ['type','choice']){
   const questions=makeStudyQuestions({ids:previous,focus:'best_quiz',mode,collection:'renaissance'});
@@ -39,7 +39,7 @@ test('retired work remains readable for history but cannot enter fresh study, qu
   assert.equal(quiz.questions.length,16);assert.equal(quiz.answers[82],undefined);
   assert.deepEqual(new Set(quiz.questions.map(q=>q.id)),new Set(assigned));
  }
- assert.deepEqual(makeStudyQuestions({ids:[82],focus:'name'}),[]);
+ assert.deepEqual(makeStudyQuestions({ids:[82],focus:'name',collection:'renaissance'}),[]);
  for(const work of collectionWorks('renaissance'))
   assert.ok(!makeChoices(work,'name',fixed,'renaissance').options.includes(getWork(82).name));
 });
